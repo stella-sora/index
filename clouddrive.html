@@ -9,7 +9,6 @@
   <link rel="stylesheet" href="https://fastlist-css.pages.dev/css2.css">
   <link rel="stylesheet" href="https://fastlist-css.pages.dev/css.css">
   <style>
-    /* css */
     :root {
       --primary: #0067C0;
       --on-primary: #FFFFFF;
@@ -71,7 +70,6 @@
       --icon-size-lg: 32px;
     }
 
-    /* 暗色主题 */
     [data-theme="dark"] {
       --primary: #A8C8FF;
       --on-primary: #003059;
@@ -320,6 +318,56 @@
 
     .section-title i {
       font-size: 1.4rem;
+    }
+
+    .section-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+    }
+
+    .section-header-flex .section-title {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 240px;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: var(--spacing-sm) var(--spacing-md) var(--spacing-sm) 36px;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--radius-xxl);
+      background: var(--surface-variant);
+      color: var(--on-surface);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 2px var(--primary-container);
     }
 
     .release {
@@ -629,7 +677,6 @@
       border-top: 1px solid var(--outline-variant);
     }
 
-    /* 新增样式 */
     .github-stats {
       display: flex;
       align-items: center;
@@ -683,6 +730,15 @@
       
       .section-title {
         font-size: 1.5rem;
+      }
+
+      .section-header-flex {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .search-box {
+        width: 100%;
       }
       
       .download-item {
@@ -762,7 +818,13 @@
     </div>
 
     <div class="card">
-      <h2 class="section-title"><i class="fas fa-box-open"></i> 文件发布</h2>
+      <div class="section-header-flex">
+        <h2 class="section-title"><i class="fas fa-box-open"></i> 文件发布</h2>
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="fileSearch" class="search-input" placeholder="搜索文件" oninput="filterFiles()">
+        </div>
+      </div>
       <div class="release-grid" id="releases">
         <div class="loading-text"><i class="fas fa-spinner"></i> 加载发布文件中...</div>
       </div>
@@ -794,6 +856,120 @@
   </div>
 
   <script>
+    const FILE_NAME_MAP = {
+      "stella-sora-disc-bgm.zip": "批量下载秘纹bgm",
+      "1001.ogg": "朝霭.ogg",
+      "1002.ogg": "和煦.ogg",
+      "1003.ogg": "晚霞.ogg",
+      "1004.ogg": "粉梦.ogg",
+      "1005.ogg": "孤烟.ogg",
+      "1006.ogg": "甘露.ogg",
+      "1007.ogg": "希冀.ogg",
+      "1008.ogg": "归途.ogg",
+      "2001.ogg": "盛宴.ogg",
+      "2002.ogg": "喧哗.ogg",
+      "2003.ogg": "极乐.ogg",
+      "2005.ogg": "情热.ogg",
+      "2006.ogg": "吉光.ogg",
+      "2007.ogg": "乘风.ogg",
+      "2008.ogg": "泡沫.ogg",
+      "2009.ogg": "黯灭.ogg",
+      "2010.ogg": "坚韧.ogg",
+      "3001.ogg": "柠柚好奇.ogg",
+      "3002.ogg": "季节波形.ogg",
+      "3003.ogg": "热夜的结束.ogg",
+      "3004.ogg": "双月怪盗.ogg",
+      "3005.ogg": "★~嘭嘭少女~★.ogg",
+      "3006.ogg": "晚安.ogg",
+      "3007.ogg": "翡翠隙境.ogg",
+      "3008.ogg": "小憩片刻.ogg",
+      "3009.ogg": "“雨中”曲.ogg",
+      "3010.ogg": "水蒸汽症候群.ogg",
+      "3011.ogg": "喵律动.ogg",
+      "3012.ogg": "问候星空.ogg",
+      "3013.ogg": "秋日絮语.ogg",
+      "3014.ogg": "骑士的铁匠.ogg",
+      "3015.ogg": "未闻芳名.ogg",
+      "3016.ogg": "樊笼蔷薇.ogg",
+      "3017.ogg": "★~转转人生~★.ogg",
+      "3018.ogg": "饮料采购日.ogg",
+      "3019.ogg": "妄语.ogg",
+      "3020.ogg": "闪灵.ogg",
+      "3021.ogg": "灵验颂歌.ogg",
+      "3022.ogg": "诅咒爱河.ogg",
+      "3023.ogg": "纯白.ogg",
+      "3024.ogg": "假日泡影.ogg",
+      "3025.ogg": "甜蜜邀约.ogg",
+      "3026.ogg": "清扫时间DA♥YO.ogg",
+      "4001.ogg": "猫神降歌.ogg",
+      "4002.ogg": "空与花与诗.ogg",
+      "4003.ogg": "你与我相似.ogg",
+      "4004.ogg": "仙踪良梦.ogg",
+      "4005.ogg": "晴之花.ogg",
+      "4006.ogg": "魔女的秋千.ogg",
+      "4007.ogg": "午夜，堕天使.ogg",
+      "4008.ogg": "飞越青空.ogg",
+      "4009.ogg": "“空白”的序章.ogg",
+      "4010.ogg": "沐光祷告.ogg",
+      "4011.ogg": "夏日午后的雨.ogg",
+      "4012.ogg": "狼贪虎视.ogg",
+      "4013.ogg": "远航蓝图.ogg",
+      "4014.ogg": "甜言蜜果.ogg",
+      "4015.ogg": "鹿鸣.ogg",
+      "4016.ogg": "春日纪事.ogg",
+      "4017.ogg": "花火.ogg",
+      "4018.ogg": "冰柠与红茶.ogg",
+      "4019.ogg": "一发破的.ogg",
+      "4020.ogg": "闪光之时.ogg",
+      "4021.ogg": "因缘而聚.ogg",
+      "4022.ogg": "午夜喵铃.ogg",
+      "4023.ogg": "涂鸦彩虹.ogg",
+      "4024.ogg": "一二三，跳！.ogg",
+      "4026.ogg": "潋滟故池水.ogg",
+      "4027.ogg": "龙飞凤舞.ogg",
+      "4028.ogg": "白日花园.ogg",
+      "4029.ogg": "猫之珍藏.ogg",
+      "4030.ogg": "午后间隙.ogg",
+      "4031.ogg": "刀与斧的铮鸣.ogg",
+      "4032.ogg": "真相☆梦工厂.ogg",
+      "4033.ogg": "与骨共舞.ogg",
+      "4036.ogg": "迷途的朝圣者.ogg",
+      "4037.ogg": "抓住传说.ogg",
+      "4038.ogg": "波光漫游.ogg",
+      "4039.ogg": "夏日栖息地.ogg",
+      "4040.ogg": "勇气之拳.ogg",
+      "4041.ogg": "启程的礼物.ogg",
+      "4042.ogg": "酒暖灯明时.ogg",
+      "4043.ogg": "革新的萌芽.ogg",
+      "4044.ogg": "罗帷春染岁朝新.ogg",
+      "4045.ogg": "繁花幻梦.ogg",
+      "4046.ogg": "冬夜后的黎明.ogg",
+      "4047.ogg": "信笺乘风而去.ogg",
+      "4048.ogg": "雪夜惊喜.ogg",
+      "4049.ogg": "星光的印记.ogg",
+      "4050.ogg": "夜宴谜影.ogg",
+      "4051.ogg": "星之所向.ogg",
+      "4052.ogg": "奇迹一触.ogg",
+      "4053.ogg": "欢聚时刻.ogg",
+      "4054.ogg": "微小的乐园.ogg",
+      "4055.ogg": "浮光掠影.ogg",
+      "4056.ogg": "斑驳夏影.ogg",
+      "4057.ogg": "伴我航行.ogg",
+      "4058.ogg": "夏日进行曲.ogg",
+      "4059.ogg": "飞吧，笼中鸟.ogg",
+      "4060.ogg": "荣誉时刻.ogg",
+      "4061.ogg": "睡前童话.ogg",
+      "4062.ogg": "美好，尽在昨日.ogg",
+      "4066.ogg": "指引前路的启明星.ogg",
+      "4067.ogg": "永恒的闪耀.ogg",
+      "4068.ogg": "帐幕下的酣梦.ogg",
+      "4069.ogg": "紧急救援.ogg"
+    };
+
+    function getDisplayFileName(originalName) {
+      return FILE_NAME_MAP[originalName] || originalName;
+    }
+
     function toggleTheme() {
       const currentTheme = document.body.getAttribute('data-theme') || 'light';
       const newTheme = currentTheme === 'light' ? 'dark' : 'light';
@@ -805,6 +981,36 @@
       const savedTheme = localStorage.getItem('theme') || 
                         (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.body.setAttribute('data-theme', savedTheme);
+    }
+
+    function filterFiles() {
+      const query = document.getElementById('fileSearch').value.trim().toLowerCase();
+      const items = document.querySelectorAll('.download-item');
+      let hasMatch = false;
+
+      items.forEach(item => {
+        const displayName = item.querySelector('.file-name').textContent.trim().toLowerCase();
+        const originalName = item.dataset.originalName ? item.dataset.originalName.toLowerCase() : '';
+        if (!query || displayName.includes(query) || originalName.includes(query)) {
+          item.style.display = '';
+          hasMatch = true;
+          const assetsList = item.closest('.assets');
+          if (assetsList) {
+            assetsList.style.display = 'block';
+            const toggleBtn = assetsList.nextElementSibling;
+            if (toggleBtn && toggleBtn.classList.contains('toggle-assets')) {
+              toggleBtn.innerHTML = '<i class="fas fa-layer-group"></i> 隐藏资源';
+            }
+          }
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      document.querySelectorAll('.release').forEach(release => {
+        const visibleItems = release.querySelectorAll('.download-item:not([style*="display: none"])');
+        release.style.display = visibleItems.length > 0 ? '' : 'none';
+      });
     }
 
     async function fetchGitHubStats() {
@@ -864,6 +1070,16 @@
         if (!response.ok) throw new Error('获取发布信息失败');
         
         const releases = await response.json();
+        
+        releases.sort((a, b) => {
+          const nameA = a.name;
+          const nameB = b.name;
+          if (nameA.includes('立绘增补包') && nameB.includes('立绘增补包')) {
+            return nameA.localeCompare(nameB, 'zh-CN', { numeric: true });
+          }
+          return 0; 
+        });
+
         const container = document.getElementById('releases');
         
         container.innerHTML = releases.map(release => `
@@ -876,23 +1092,33 @@
               </div>
             </div>
             <ul class="assets" style="display:none;">
-              ${release.assets.map(asset => `
-                <li class="download-item">
-                  <div class="file-info">
-                    <span class="file-name"><i class="fas fa-file"></i> ${escapeHtml(asset.name)}</span>
-                    <span class="file-size"><i class="fas fa-database"></i> ${formatFileSize(asset.size)}</span>
-                  </div>
-                  <div class="download-options">
-                    <a href="${asset.browser_download_url}" class="download-link">
-                      <i class="fas fa-download"></i> 普通下载
-                    </a>
-                    <a href="${generateProxyUrl(asset.browser_download_url)}" 
-                       class="download-link accelerated">
-                      <i class="fas fa-bolt"></i> 高速下载
-                    </a>
-                  </div>
-                </li>
-              `).join('')}
+              ${release.assets
+                .slice()
+                .sort((a, b) => {
+                  if (a.name === 'stella-sora-disc-bgm.zip') return -1;
+                  if (b.name === 'stella-sora-disc-bgm.zip') return 1;
+                  return 0;
+                })
+                .map(asset => {
+                  const displayName = getDisplayFileName(asset.name);
+                  return `
+                  <li class="download-item" data-original-name="${escapeHtml(asset.name)}">
+                    <div class="file-info">
+                      <span class="file-name"><i class="fas fa-file"></i> ${escapeHtml(displayName)}</span>
+                      <span class="file-size"><i class="fas fa-database"></i> ${formatFileSize(asset.size)}</span>
+                    </div>
+                    <div class="download-options">
+                      <a href="${asset.browser_download_url}" class="download-link">
+                        <i class="fas fa-download"></i> 普通下载
+                      </a>
+                      <a href="${generateProxyUrl(asset.browser_download_url)}" 
+                         class="download-link accelerated">
+                        <i class="fas fa-bolt"></i> 高速下载
+                      </a>
+                    </div>
+                  </li>
+                  `;
+                }).join('')}
             </ul>
             <button class="submit-button toggle-assets">
               <i class="fas fa-layer-group"></i> 显示资源
@@ -940,7 +1166,7 @@
               </div>
               <h3><i class="fas fa-comment-dots"></i> ${issue.title}</h3>
               <p>${issue.body || '无内容描述'}</p>
-              <button class="submit-button" onclick="loadComments(this, ${issue.number})"
+              <button class="submit-button" onclick="loadComments(this, ${issue.number}, ${issue.comments})"
                 style="margin-top:15px;padding:10px 20px;">
                 <i class="fas fa-comments"></i> 显示评论 (${issue.comments})
               </button>
@@ -955,7 +1181,7 @@
       }
     }
 
-    async function loadComments(button, issueNumber) {
+    async function loadComments(button, issueNumber, commentCount) {
       const container = button.parentElement.nextElementSibling;
       if (container.children.length === 0) {
         try {
@@ -982,15 +1208,15 @@
         } catch (error) {
           console.error('获取评论失败:', error);
           container.innerHTML = '<div class="error-text"><i class="fas fa-exclamation-triangle"></i> 无法加载评论</div>';
-          button.innerHTML = `<i class="fas fa-comments"></i> 显示评论 (${issueNumber})`;
+          button.innerHTML = `<i class="fas fa-comments"></i> 显示评论 (${commentCount})`;
         } finally {
           button.disabled = false;
         }
       }
       container.style.display = container.style.display === 'none' ? 'block' : 'none';
       button.innerHTML = container.style.display === 'none' ? 
-        `<i class="fas fa-comments"></i> 显示评论 (${issueNumber})` : 
-        `<i class="fas fa-comments"></i> 隐藏评论 (${issueNumber})`;
+        `<i class="fas fa-comments"></i> 显示评论 (${commentCount})` : 
+        `<i class="fas fa-comments"></i> 隐藏评论 (${commentCount})`;
     }
 
     function createNewIssue() {
