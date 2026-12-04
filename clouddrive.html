@@ -186,21 +186,20 @@
       top: var(--spacing-md);
       right: var(--spacing-md);
       z-index: 1000;
-      display: flex;
-      gap: var(--spacing-sm);
     }
 
     .theme-toggle {
       position: relative;
       width: 48px;
-      height: 24px;
+      height: 26px;
       background: var(--surface-variant);
-      border-radius: var(--radius-xxl);
+      border-radius: 20px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      padding: 2px;
-      transition: background-color var(--transition);
+      padding: 3px;
+      transition: background-color 0.25s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
     }
     
     .theme-toggle::before {
@@ -210,34 +209,42 @@
       height: 20px;
       border-radius: 50%;
       background: var(--primary);
-      left: 2px;
-      transition: transform var(--transition);
+      left: 3px;
+      transition: transform 0.25s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
     }
     
     [data-theme="dark"] .theme-toggle::before {
-      transform: translateX(24px);
+      transform: translateX(22px);
     }
     
     .theme-icon {
       position: relative;
       z-index: 1;
-      font-size: var(--icon-size-sm);
       display: flex;
       align-items: center;
       justify-content: center;
       width: 20px;
       height: 20px;
       color: var(--on-primary);
+      transition: opacity 0.2s ease;
+    }
+    
+    .theme-icon svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+      display: block;
     }
     
     .light-icon {
       opacity: 1;
-      transition: opacity var(--transition);
+      margin-left: 2px;
     }
     
     .dark-icon {
       opacity: 0;
-      transition: opacity var(--transition);
+      margin-left: 4px;
     }
     
     [data-theme="dark"] .light-icon {
@@ -767,9 +774,20 @@
 </head>
 <body>
   <div class="theme-switcher">
-    <div class="theme-toggle" onclick="toggleTheme()">
-      <span class="theme-icon light-icon"><i class="fas fa-sun"></i></span>
-      <span class="theme-icon dark-icon"><i class="fas fa-moon"></i></span>
+    <div class="theme-toggle" onclick="toggleTheme()" aria-label="日间/夜间">
+      <span class="theme-icon light-icon">
+        <svg viewBox="0 0 24 24" width="14" height="14">
+          <circle cx="12" cy="12" r="4" fill="currentColor"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" 
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="theme-icon dark-icon">
+        <svg viewBox="0 0 24 24" width="14" height="14">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" 
+                fill="black" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
     </div>
   </div>
 
@@ -963,7 +981,9 @@
       "4066.ogg": "指引前路的启明星.ogg",
       "4067.ogg": "永恒的闪耀.ogg",
       "4068.ogg": "帐幕下的酣梦.ogg",
-      "4069.ogg": "紧急救援.ogg"
+      "4069.ogg": "紧急救援.ogg",
+      "4070.ogg": "乐在其中.ogg",
+      "4071.ogg": "欢迎回家.ogg"
     };
 
     function getDisplayFileName(originalName) {
