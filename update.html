@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zxx" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <title>星塔旅人</title>
+
+    <link rel="icon" type="image/x-icon" href="static/picture/icon.ico">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com/">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+    <link href="static/css/css2.css" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="static/css/swiper-bundle.min.css">
+    <link rel="stylesheet" type="text/css" href="static/css/venobox.min.css">
+    <link rel="stylesheet" type="text/css" href="static/css/style.css">
+
+    <style>
+        body {
+            cursor: url('static/picture/cursor.png'), auto;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 30px;
+            background-color: #eee;
+            border-radius: 10px;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #4CAF50;
+            transition: width 0.3s ease, background-color 0.3s ease;
+            float: left;
+        }
+
+        .character-card {
+            margin-bottom: 20px;
+        }
+
+        #maintMask {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        #maintMask.on { display: flex; }
+
+        #maintSheet {
+            width: 100%;
+            max-width: 440px;
+            background: #fff;
+            border-radius: 1rem;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            animation: maintUp .26s cubic-bezier(.3,.8,.3,1);
+        }
+        @keyframes maintUp {
+            from { transform: translateY(26px); opacity: 0; }
+            to   { transform: none; opacity: 1; }
+        }
+
+        #maintSheet h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        #maintSheet p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #6b7280;
+            margin: 0 0 10px;
+        }
+        #maintSheet p b { color: #f59e0b; }
+
+        #maintSheet label {
+            display: block;
+            font-size: 13px;
+            color: #6b7280;
+            margin: 14px 0 6px;
+            font-weight: 600;
+        }
+        #maintSheet input {
+            width: 100%;
+            box-sizing: border-box;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            color: #1f2937;
+            padding: 13px 14px;
+            border-radius: 0.75rem;
+            font-size: 22px;
+            letter-spacing: 6px;
+            text-align: center;
+            outline: none;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        #maintSheet input:focus { border-color: #3b82f6; }
+
+        #maintBtn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            border: 0;
+            border-radius: 0.75rem;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: #1f2937;
+            transition: .15s;
+        }
+        #maintBtn:hover { background: #3b82f6; }
+        #maintBtn:active { transform: scale(.97); }
+
+        #maintErr {
+            display: none;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: 0.5rem;
+            font-size: 12.5px;
+            background: rgba(255, 176, 32, .12);
+            border: 1px solid rgba(255, 176, 32, .35);
+            color: #d97706;
+        }
+
+        #maintTip {
+            margin-top: 12px;
+            font-size: 11px;
+            color: #9ca3af;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        #maintCountdown {
+            margin-top: 4px;
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+        }
+        #maintCountdown b { color: #ffb020; }
+
+        body.dark #maintSheet,
+        html.dark #maintSheet,
+        .dark #maintSheet {
+            background: #000;
+            color: #e5e7eb;
+        }
+        .dark #maintSheet h2 { color: #f9fafb; }
+        .dark #maintSheet p { color: #9ca3af; }
+        .dark #maintSheet label { color: #9ca3af; }
+        .dark #maintSheet input {
+            background: #111827;
+            border-color: #374151;
+            color: #f9fafb;
+        }
+        .dark #maintSheet input:focus { border-color: #3b82f6; }
+        .dark #maintBtn { background: #111827; }
+        .dark #maintBtn:hover { background: #3b82f6; }
+        .dark #maintTip { color: #6b7280; }
+        .dark #maintCountdown { color: #9ca3af; }
+        .dark .progress-container { background: #111827; }
+
+        #mobile-menu {
+            z-index: 3;
+        }
+        header.sticky {
+            z-index: 2;
+        }
+    </style>
+</head>
+
+
+<body class="relative h-screen overflow-y-auto overflow-x-hidden bg-light text-dark dark:bg-dark-2 dark:text-light">
+    <div class="mx-auto flex max-w-screen-2xl flex-col justify-between gap-4 p-4 lg:gap-6 lg:p-6">
+        <header class="sticky top-0">
+            <div class="">
+                <div class="flex items-center justify-between rounded-2xl bg-white p-3 shadow dark:bg-black dark:shadow-dark">
+                    <a href="index.html" class="inline-flex items-center gap-3 px-3 text-2xl font-semibold text-dark dark:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" class="h-6 w-6">
+                            <path fill="currentColor" d="M0 1.5A1.5 1.5 0 0 1 1.5 0H9a1.5 1.5 0 0 1 1.5 1.5v21A1.5 1.5 0 0 1 9 24H1.5A1.5 1.5 0 0 1 0 22.5v-21Zm13.5 0A1.5 1.5 0 0 1 15 0h7.5A1.5 1.5 0 0 1 24 1.5V9a1.5 1.5 0 0 1-1.5 1.5H15A1.5 1.5 0 0 1 13.5 9V1.5Zm0 13.5a1.5 1.5 0 0 1 1.5-1.5h7.5A1.5 1.5 0 0 1 24 15v7.5a1.5 1.5 0 0 1-1.5 1.5H15a1.5 1.5 0 0 1-1.5-1.5V15Z"></path>
+                        </svg>
+                        <span> 星塔<span class="text-primary">旅人</span> </span>
+                    </a>
+
+                    <ul class="hidden flex-1 flex-wrap items-center justify-center lg:flex">
+                        <li class="group/menu-item active">
+                            <a href="index.html" class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-center text-base font-medium text-muted transition hover:bg-light hover:text-dark group-[.active]/menu-item:bg-light group-[.active]/menu-item:text-dark dark:hover:bg-dark-2 dark:hover:text-white dark:group-[.active]/menu-item:bg-dark-2 dark:group-[.active]/menu-item:text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" class="h-6 w-6 text-[#8991A7] transition group-hover:text-dark group-[.active]/menu-item:text-dark dark:group-hover:text-white dark:group-[.active]/menu-item:text-white">
+                                    <path d="M15.833 7.258 11.39 3.802a2.222 2.222 0 0 0-2.728 0L4.216 7.258a2.22 2.22 0 0 0-.858 1.754v6a1.667 1.667 0 0 0 1.667 1.667h10a1.667 1.667 0 0 0 1.667-1.666v-6c0-.686-.317-1.334-.859-1.755Z"></path>
+                                    <path d="M13.333 12.5c-1.841 1.11-4.826 1.11-6.667 0"></path>
+                                </svg>
+                                <span>主页</span>
+                            </a>
+                        </li>
+                        <li class="group/menu-item ">
+                            <a href="article.html" class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-center text-base font-medium text-muted transition hover:bg-light hover:text-dark group-[.active]/menu-item:bg-light group-[.active]/menu-item:text-dark dark:hover:bg-dark-2 dark:hover:text-white dark:group-[.active]/menu-item:bg-dark-2 dark:group-[.active]/menu-item:text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" class="h-6 w-6 text-[#8991A7] transition group-hover:text-dark group-[.active]/menu-item:text-dark dark:group-hover:text-white dark:group-[.active]/menu-item:text-white">
+                                    <path d="m3.503 5.998 5.949-2.591a.8.8 0 0 1 1.058.439l4.103 9.918a.834.834 0 0 1-.428 1.087l-5.948 2.59a.8.8 0 0 1-1.059-.438l-4.103-9.92a.833.833 0 0 1 .428-1.085ZM13 3.333h.833a.833.833 0 0 1 .834.834v2.916M17.167 5c.22.093.433.18.64.263a.833.833 0 0 1 .442 1.092l-1.915 4.478"></path>
+                                </svg>
+                                <span>卡池/活动倒计时</span>
+                            </a>
+                        </li>
+                        <li class="group/menu-item ">
+                            <a href="birthday.html" class="group inline-flex items-center gap-2 rounded-lg px-3 py-2 text-center text-base font-medium text-muted transition hover:bg-light hover:text-dark group-[.active]/menu-item:bg-light group-[.active]/menu-item:text-dark dark:hover:bg-dark-2 dark:hover:text-white dark:group-[.active]/menu-item:bg-dark-2 dark:group-[.active]/menu-item:text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" class="h-6 w-6 text-[#8991A7] transition group-hover:text-dark group-[.active]/menu-item:text-dark dark:group-hover:text-white dark:group-[.active]/menu-item:text-white">
+                                    <path d="M6.667 7.5h6.666m-6.666 3.333h5M15 3.333a2.5 2.5 0 0 1 2.5 2.5V12.5A2.5 2.5 0 0 1 15 15h-4.167l-4.166 2.5V15H5a2.5 2.5 0 0 1-2.5-2.5V5.833a2.5 2.5 0 0 1 2.5-2.5h10Z"></path>
+                                </svg>
+                                <span>角色生日播报</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="hidden items-center gap-4 lg:flex">
+                        <div class="">
+                            <button type="button" class="hs-dark-mode group flex h-10 w-10 items-center justify-center rounded-lg text-center font-medium text-dark transition hover:bg-light hs-dark-mode-active:hidden dark:text-gray-400 dark:hover:text-gray-500" data-hs-theme-click-value="dark">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewbox="0 0 24 24" class="h-6 w-6">
+                                    <path d="M11.8 3a8.656 8.656 0 0 0-4.523 1.28A8.918 8.918 0 0 0 4.04 7.756a9.167 9.167 0 0 0 .44 9.24 8.863 8.863 0 0 0 3.553 3.137 8.633 8.633 0 0 0 4.624.824 8.69 8.69 0 0 0 4.381-1.723 8.973 8.973 0 0 0 2.892-3.78c.3-.738-.419-1.48-1.142-1.179a5.604 5.604 0 0 1-3.892.15 5.74 5.74 0 0 1-3.083-2.431 5.956 5.956 0 0 1-.848-3.886c.17-1.357.8-2.61 1.78-3.541l.069-.072c.485-.567.099-1.488-.668-1.488h-.234l-.06-.005L11.8 3Z"></path>
+                                </svg>
+                            </button>
+                            <button type="button" class="hs-dark-mode group hidden h-10 w-10 items-center justify-center rounded-lg text-center font-medium text-dark transition hover:bg-light hs-dark-mode-active:flex dark:text-[#FD7E41] dark:hover:bg-dark dark:hover:text-[#FD7E41]" data-hs-theme-click-value="light">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewbox="0 0 20 20" class="h-6 w-6">
+                                    <path d="M10 15.833a.833.833 0 0 1 .828.736l.005.098v.833a.833.833 0 0 1-1.66.097l-.006-.097v-.833a.833.833 0 0 1 .833-.834Zm5.26-1.741.08.069.582.583a.833.833 0 0 1-1.1 1.248l-.078-.07-.583-.583a.833.833 0 0 1 1.015-1.306l.085.059Zm-9.42.068a.833.833 0 0 1 .068 1.1l-.069.08-.583.582a.833.833 0 0 1-1.248-1.1l.07-.078.583-.583a.833.833 0 0 1 1.178 0ZM3.333 9.167a.833.833 0 0 1 .098 1.66l-.098.006H2.5a.833.833 0 0 1-.098-1.66l.098-.006h.833Zm14.167 0a.833.833 0 0 1 .098 1.66l-.098.006h-.833a.833.833 0 0 1-.098-1.66l.098-.006h.833ZM5.178 4.008l.078.07.583.583a.833.833 0 0 1-1.1 1.247l-.078-.069-.583-.583A.833.833 0 0 1 5.092 3.95l.086.058Zm10.744.069a.833.833 0 0 1 .07 1.1l-.07.079-.583.583a.833.833 0 0 1-1.247-1.1l.069-.078.583-.584a.833.833 0 0 1 1.178 0ZM10 1.667a.833.833 0 0 1 .828.736l.005.097v.833a.833.833 0 0 1-1.66.098l-.006-.098V2.5A.833.833 0 0 1 10 1.667Zm0 4.166a4.167 4.167 0 1 1-4.163 4.348L5.833 10l.004-.18A4.167 4.167 0 0 1 10 5.832Z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="button" class="text-dark transition dark:text-white/70 lg:hidden" data-hs-overlay="#mobile-menu" aria-controls="mobile-menu" aria-label="Toggle navigation">
+                        <span class="sr-only">Toggle Navigation</span>
+                        <svg class="h-9 w-9 flex-shrink-0" fill="currentColor" viewbox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="mobile-menu" class="hs-overlay fixed bottom-0 start-0 top-0 hidden h-full w-64 -translate-x-full transform overflow-y-auto bg-white transition-all duration-300 hs-overlay-open:translate-x-0 dark:bg-black [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar]:w-2">
+            <div class="flex h-full flex-col justify-between gap-5 p-5">
+                <div class="">
+                    <a href="index.html" class="inline-flex items-center gap-3 px-3 text-2xl font-semibold text-dark dark:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 24 24" class="h-6 w-6">
+                            <path fill="currentColor" d="M0 1.5A1.5 1.5 0 0 1 1.5 0H9a1.5 1.5 0 0 1 1.5 1.5v21A1.5 1.5 0 0 1 9 24H1.5A1.5 1.5 0 0 1 0 22.5v-21Zm13.5 0A1.5 1.5 0 0 1 15 0h7.5A1.5 1.5 0 0 1 24 1.5V9a1.5 1.5 0 0 1-1.5 1.5H15A1.5 1.5 0 0 1 13.5 9V1.5Zm0 13.5a1.5 1.5 0 0 1 1.5-1.5h7.5A1.5 1.5 0 0 1 24 15v7.5a1.5 1.5 0 0 1-1.5 1.5H15a1.5 1.5 0 0 1-1.5-1.5V15Z"></path>
+                        </svg>
+
+                        <span> 星塔<span class="text-primary">旅人</span> </span>
+                    </a>
+                </div>
+
+                <ul class="mt-4 flex flex-1 flex-col gap-2">
+                    <li class="group/menu-item active">
+                        <a href="index.html" class="group inline-flex w-full items-center gap-2 rounded-lg px-3 py-2 text-center text-base font-medium text-muted transition hover:bg-light hover:text-dark group-[.active]/menu-item:bg-light group-[.active]/menu-item:text-dark dark:hover:bg-dark-2 dark:hover:text-white dark:group-[.active]/menu-item:bg-dark-2 dark:group-[.active]/menu-item:text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" class="h-6 w-6 text-[#8991A7] transition group-hover:text-dark group-[.active]/menu-item:text-dark dark:group-hover:text-white dark:group-[.active]/menu-item:text-white">
+                                <path d="M15.833 7.258 11.39 3.802a2.222 2.222 0 0 0-2.728 0L4.216 7.258a2.22 2.22 0 0 0-.858 1.754v6a1.667 1.667 0 0 0 1.667 1.667h10a1.667 1.667 0 0 0 1.667-1.666v-6c0-.686-.317-1.334-.859-1.755Z"></path>
+                                <path d="M13.333 12.5c-1.841 1.11-4.826 1.11-6.667 0"></path>
+                            </svg>
+                            <span>主页</span>
+                        </a>
+                    </li>
+                    <li class="group/menu-item ">
+                        <a href="article.html" class="group inline-flex w-full items-center gap-2 rounded-lg px-3 py-2 text-center text-base font-medium text-muted transition hover:bg-light hover:text-dark group-[.active]/menu-item:bg-light group-[.active]/menu-item:text-dark dark:hover:bg-dark-2 dark:hover:text-white dark:group-[.active]/menu-item:bg-dark-2 dark:group-[.active]/menu-item:text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" class="h-6 w-6 text-[#8991A7] transition group-hover:text-dark group-[.active]/menu-item:text-dark dark:group-hover:text-white dark:group-[.active]/menu-item:text-white">
+                                <path d="m3.503 5.998 5.949-2.591a.8.8 0 0 1 1.058.439l4.103 9.918a.834.834 0 0 1-.428 1.087l-5.948 2.59a.8.8 0 0 1-1.059-.438l-4.103-9.92a.833.833 0 0 1 .428-1.085ZM13 3.333h.833a.833.833 0 0 1 .834.834v2.916M17.167 5c.22.093.433.18.64.263a.833.833 0 0 1 .442 1.092l-1.915 4.478"></path>
+                            </svg>
+                            <span>卡池/活动倒计时</span>
+                        </a>
+                    </li>
+                    <li class="group/menu-item ">
+                        <a href="birthday.html" class="group inline-flex w-full items-center gap-2 rounded-lg px-3 py-2 text-center text-base font-medium text-muted transition hover:bg-light hover:text-dark group-[.active]/menu-item:bg-light group-[.active]/menu-item:text-dark dark:hover:bg-dark-2 dark:hover:text-white dark:group-[.active]/menu-item:bg-dark-2 dark:group-[.active]/menu-item:text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" class="h-6 w-6 text-[#8991A7] transition group-hover:text-dark group-[.active]/menu-item:text-dark dark:group-hover:text-white dark:group-[.active]/menu-item:text-white">
+                                <path d="M6.667 7.5h6.666m-6.666 3.333h5M15 3.333a2.5 2.5 0 0 1 2.5 2.5V12.5A2.5 2.5 0 0 1 15 15h-4.167l-4.166 2.5V15H5a2.5 2.5 0 0 1-2.5-2.5V5.833a2.5 2.5 0 0 1 2.5-2.5h10Z"></path>
+                            </svg>
+                            <span>角色生日播报</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="flex flex-col gap-3">
+                    <button data-hs-theme-click-value="dark" class="hs-dark-mode flex w-full items-center justify-start gap-2 rounded-lg px-4 py-2 text-center text-sm text-muted transition hover:bg-light hs-dark-mode-active:hidden dark:hover:bg-dark dark:hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewbox="0 0 24 24" class="h-6 w-6">
+                            <path d="M11.8 3a8.656 8.656 0 0 0-4.523 1.28A8.918 8.918 0 0 0 4.04 7.756a9.167 9.167 0 0 0 .44 9.24 8.863 8.863 0 0 0 3.553 3.137 8.633 8.633 0 0 0 4.624.824 8.69 8.69 0 0 0 4.381-1.723 8.973 8.973 0 0 0 2.892-3.78c.3-.738-.419-1.48-1.142-1.179a5.604 5.604 0 0 1-3.892.15 5.74 5.74 0 0 1-3.083-2.431 5.956 5.956 0 0 1-.848-3.886c.17-1.357.8-2.61 1.78-3.541l.069-.072c.485-.567.099-1.488-.668-1.488h-.234l-.06-.005L11.8 3Z"></path>
+                        </svg>
+
+                        <span>夜间</span>
+                    </button>
+
+                    <button data-hs-theme-click-value="light" class="hs-dark-mode hidden w-full items-center justify-start gap-2 rounded-lg px-4 py-2 text-center text-sm text-muted transition hover:bg-light hs-dark-mode-active:flex dark:hover:bg-dark dark:hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewbox="0 0 24 24" class="h-6 w-6">
+                            <path d="M10 15.833a.833.833 0 0 1 .828.736l.005.098v.833a.833.833 0 0 1-1.66.097l-.006-.097v-.833a.833.833 0 0 1 .833-.834Zm5.26-1.741.08.069.582.583a.833.833 0 0 1-1.1 1.248l-.078-.07-.583-.583a.833.833 0 0 1 1.015-1.306l.085.059Zm-9.42.068a.833.833 0 0 1 .068 1.1l-.069.08-.583.582a.833.833 0 0 1-1.248-1.1l.07-.078.583-.583a.833.833 0 0 1 1.178 0ZM3.333 9.167a.833.833 0 0 1 .098 1.66l-.098.006H2.5a.833.833 0 0 1-.098-1.66l.098-.006h.833Zm14.167 0a.833.833 0 0 1 .098 1.66l-.098.006h-.833a.833.833 0 0 1-.098-1.66l.098-.006h.833ZM5.178 4.008l.078.07.583.583a.833.833 0 0 1-1.1 1.247l-.078-.069-.583-.583A.833.833 0 0 1 5.092 3.95l.086.058Zm10.744.069a.833.833 0 0 1 .07 1.1l-.07.079-.583.583a.833.833 0 0 1-1.247-1.1l.069-.078.583-.584a.833.833 0 0 1 1.178 0ZM10 1.667a.833.833 0 0 1 .828.736l.005.097v.833a.833.833 0 0 1-1.66.098l-.006-.098V2.5A.833.833 0 0 1 10 1.667Zm0 4.166a4.167 4.167 0 1 1-4.163 4.348L5.833 10l.004-.18A4.167 4.167 0 0 1 10 5.832Z"></path>
+                        </svg>
+
+                        <span>日间</span>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark">
+            <marquee behavior="scroll" direction="left" class="overflow-hidden text-nowrap rounded-lg bg-light p-3 text-lg font-medium text-muted dark:bg-dark-2">
+                旅人、秘纹及怪物图鉴可
+                <a href="https://www.gamekee.com/stellasora/" class="inline-flex items-center justify-center gap-2 border-b text-center text-base text-primary transition hover:border-b-primary dark:border-b-muted dark:hover:border-b-primary">
+                    <span>点此</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                        <path d="M17.5 11.667v-5h-5"></path>
+                        <path d="m17.5 6.667-7.5 7.5-7.5-7.5"></path>
+                    </svg>
+                </a>
+                前往《星塔旅人》wiki查看
+            </marquee>
+        </div>
+
+        <main class="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+            <div class="rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark">
+                <div class="flex flex-col justify-between rounded-lg bg-light p-3 dark:bg-dark-2">
+                    <blockquote class="flex-1 text-sm">
+	                通过OneDrive下载此压缩包需要连接境外节点，如没有境外节点可
+                        <a href="https://16.76.177.124/auth/register?code=foUv5H30" class="inline-flex items-center gap-2 rounded bg-white px-2 py-1 text-sm leading-none text-primary transition hover:bg-primary hover:text-white dark:bg-black">
+                            <span>点此</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0">
+                                <path d="m9.917 4.583-5.834 5.834m.584-5.834h5.25v5.25"></path>
+                            </svg>
+                        </a>
+                        前往获取
+                    </blockquote>
+                </div>
+                <div class="mt-6">
+                    <h3 align="center" class="text-2xl font-semibold dark:text-light">立绘压缩包</h3>
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-6 lg:gap-10">
+                        <div class="">
+                            <h2 align="center" class="text-3xl font-semibold text-dark dark:text-light lg:text-[40px]">
+                                <span>3.54</span>
+                            </h2>
+                            <p align="center" class="mt-2 text-muted">文件大小（GB）</p>
+                        </div>
+                        <div class="">
+                            <h2 align="center" class="text-3xl font-semibold text-dark dark:text-light lg:text-[40px]">
+                                <span>3319</span>
+                            </h2>
+                            <p align="center" class="mt-2 text-muted">文件数量（个）</p>
+                        </div>
+                    </div>
+
+                    <article class="prose mt-6 dark:prose-invert xl:prose-lg prose-headings:font-medium prose-blockquote:border-primary">
+                        <p align="center" class="mt-2 text-muted dark:text-light/70">
+                            包含以下文件：
+                        </p>
+
+                        <ul>
+                            <li>
+                                已实装角色立绘
+                            </li>
+                            <li>
+                                已实装角色好感CG
+                            </li>
+                            <li>
+                                星塔员工立绘
+                            </li>
+                            <li>
+                                地理协会员工立绘
+                            </li>
+                            <li>
+                                柔光会社员工立绘
+                            </li>
+                            <li>
+                                恩赐意志员工立绘
+                            </li>
+                            <li>
+                                emoji
+                            </li>
+                            <li>
+                                加载漫画
+                            </li>
+                            <li>
+                                解包素材（包括主线及活动CG、命运卡册、命运星牌及秘纹立绘）
+                            </li>
+                        </ul>
+                    </article>
+
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                        <a href="https://1drv.ms/f/c/6d7e6419a069c003/EgLeIx-UsIJAn6mPO5G1WpoBhsvDLMaald9mwDXJpA8lEQ?e=8ga02Y" class="inline-flex items-center gap-2 rounded-lg bg-dark px-6 py-4 text-center text-base font-semibold leading-tight text-white transition hover:bg-primary dark:bg-dark-2 dark:text-white dark:hover:bg-primary dark:hover:text-white">
+                            <span>OneDrive</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                <path d="M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M8 12l4 4 4-4M12 4v12"/>
+                            </svg>
+                        </a>
+                        <a href="https://pan.baidu.com/s/1PEUkNlyw1JKwM2SfQGXBnA?pwd=rqr3" class="inline-flex items-center gap-2 rounded-lg bg-dark px-6 py-4 text-center text-base font-semibold leading-tight text-white transition hover:bg-primary dark:bg-dark-2 dark:text-white dark:hover:bg-primary dark:hover:text-white">
+                            <span>百度网盘</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                <path d="M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M8 12l4 4 4-4M12 4v12"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 lg:gap-6">
+                <div class="group rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark">
+                    <div class="mt-6">
+                        <h3 align="center" class="text-2xl font-semibold dark:text-light">立绘增补包</h3>
+
+                        <article class="prose mt-6 dark:prose-invert xl:prose-lg prose-headings:font-medium prose-blockquote:border-primary">
+                            <p align="center" class="mt-2 text-muted dark:text-light/70">
+                                包含以下文件：
+                            </p>
+
+                            <ul>
+                                <li>
+                                    魔王立绘
+                                </li>
+                                <li>
+                                    未实装角色立绘
+                                </li>
+                            </ul>
+                        </article>
+
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                            <a href="clouddrive.html" class="inline-flex items-center gap-2 rounded-lg bg-dark px-6 py-4 text-center text-base font-semibold leading-tight text-white transition hover:bg-primary dark:bg-dark-2 dark:text-white dark:hover:bg-primary dark:hover:text-white">
+                                <span>下载</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                    <path d="M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M8 12l4 4 4-4M12 4v12"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark">
+                    <div class="mt-6">
+                        <h3 align="center" class="text-2xl font-semibold dark:text-light">秘纹音频包</h3>
+
+                        <article class="prose mt-6 dark:prose-invert xl:prose-lg prose-headings:font-medium prose-blockquote:border-primary">
+                            <p align="center" class="mt-2 text-muted dark:text-light/70">
+                                包含以下文件：
+                            </p>
+
+                            <ul>
+                                <li>
+                                    秘纹bgm
+                                </li>
+                            </ul>
+                        </article>
+
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                            <a href="clouddrive.html" class="inline-flex items-center gap-2 rounded-lg bg-dark px-6 py-4 text-center text-base font-semibold leading-tight text-white transition hover:bg-primary dark:bg-dark-2 dark:text-white dark:hover:bg-primary dark:hover:text-white">
+                                <span>下载</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                    <path d="M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M8 12l4 4 4-4M12 4v12"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark">
+                <div class="flex flex-col justify-between rounded-lg bg-light p-3 dark:bg-dark-2">
+                    <blockquote class="flex-1 text-sm">
+	                通过OneDrive下载此压缩包需要连接境外节点，如没有境外节点可
+                        <a href="https://16.76.177.124/auth/register?code=foUv5H30" class="inline-flex items-center gap-2 rounded bg-white px-2 py-1 text-sm leading-none text-primary transition hover:bg-primary hover:text-white dark:bg-black">
+                            <span>点此</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 15" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0">
+                                <path d="m9.917 4.583-5.834 5.834m.584-5.834h5.25v5.25"></path>
+                            </svg>
+                        </a>
+                        前往获取
+                    </blockquote>
+                </div>
+                <div class="mt-6">
+                    <h3 align="center" class="text-2xl font-semibold dark:text-light">额外压缩包</h3>
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-6 lg:gap-10">
+                        <div class="">
+                            <h2 align="center" class="text-3xl font-semibold text-dark dark:text-light lg:text-[40px]">
+                                <span>1.24</span>
+                            </h2>
+                            <p align="center" class="mt-2 text-muted">文件大小（GB）</p>
+                        </div>
+                        <div class="">
+                            <h2 align="center" class="text-3xl font-semibold text-dark dark:text-light lg:text-[40px]">
+                                <span>11</span>
+                            </h2>
+                            <p align="center" class="mt-2 text-muted">文件数量（个）</p>
+                        </div>
+                    </div>
+
+                    <article class="prose mt-6 dark:prose-invert xl:prose-lg prose-headings:font-medium prose-blockquote:border-primary">
+                        <p align="center" class="mt-2 text-muted dark:text-light/70">
+                            包含以下文件：
+                        </p>
+
+                        <ul>
+                            <li>
+                                OP
+                            </li>
+                            <li>
+                                ED
+                            </li>
+                        </ul>
+                    </article>
+
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+                        <a href="https://1drv.ms/f/c/6d7e6419a069c003/IgCysz_OqqUUQpF0175YXZBkAVAuh-th74kYTL22D92yXL8?e=Ti1ETZ" class="inline-flex items-center gap-2 rounded-lg bg-dark px-6 py-4 text-center text-base font-semibold leading-tight text-white transition hover:bg-primary dark:bg-dark-2 dark:text-white dark:hover:bg-primary dark:hover:text-white">
+                            <span>OneDrive</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                <path d="M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M8 12l4 4 4-4M12 4v12"/>
+                            </svg>
+                        </a>
+                        <a href="https://pan.baidu.com/s/1OoL-jjpE6-qHgi08WNmuyw?pwd=nzzg" class="inline-flex items-center gap-2 rounded-lg bg-dark px-6 py-4 text-center text-base font-semibold leading-tight text-white transition hover:bg-primary dark:bg-dark-2 dark:text-white dark:hover:bg-primary dark:hover:text-white">
+                            <span>百度网盘</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                <path d="M3 17v3a2 2 0 002 2h14a2 2 0 002-2v-3M8 12l4 4 4-4M12 4v12"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark lg:col-span-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-2xl font-semibold dark:text-light">小游戏/小工具</h3>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-6 md:grid-cols-4">
+                    <div class="rounded-2xl bg-light p-2 text-center dark:bg-dark-2 md:p-4">
+                        <div class="grid place-content-center rounded-lg bg-white p-6 dark:bg-black">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="h-12 w-12 text-primary lg:h-16 lg:w-16">
+                                <path d="M36.214 36.773a15.982 15.982 0 0 1 1.12 5.894A15.86 15.86 0 0 1 32 54.56a15.814 15.814 0 0 1-10.666 4.107c-8.827 0-16-7.174-16-16 0-7.36 5.013-13.6 11.786-15.44"></path>
+                                <path d="M46.88 27.227c6.773 1.84 11.787 8.08 11.787 15.44 0 8.826-7.174 16-16 16A15.814 15.814 0 0 1 32 54.56"></path>
+                                <path d="M16 21.333a16 16 0 1 0 32 0 16 16 0 0 0-32 0Z"></path>
+                            </svg>
+                        </div>
+                        <p class="mt-3 text-base font-medium text-dark dark:text-light/70">
+                            牢塔消消乐
+                            <br>
+                            <a href="https://stellasora.wordpress.com/小游戏/" class="inline-flex items-center justify-center gap-2 border-b text-center text-base text-primary transition hover:border-b-primary dark:border-b-muted dark:hover:border-b-primary">
+                                <span>前往</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                    <path d="M17.5 11.667v-5h-5"></path>
+                                    <path d="m17.5 6.667-7.5 7.5-7.5-7.5"></path>
+                                </svg>
+                            </a>
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-light p-2 text-center dark:bg-dark-2 md:p-4">
+                        <div class="grid place-content-center rounded-lg bg-white p-6 dark:bg-black">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="h-12 w-12 text-primary lg:h-16 lg:w-16">
+                                <path d="M10.666 13.333a2.667 2.667 0 0 1 2.667-2.666h37.334a2.667 2.667 0 0 1 2.666 2.666v5.334a2.667 2.667 0 0 1-2.666 2.666H13.332a2.666 2.666 0 0 1-2.667-2.666v-5.334Zm0 21.334A2.667 2.667 0 0 1 13.333 32H24a2.667 2.667 0 0 1 2.666 2.667v16A2.667 2.667 0 0 1 24 53.333H13.333a2.666 2.666 0 0 1-2.667-2.666v-16ZM37.334 32h16m-16 10.667h16m-16 10.666h16"></path>
+                            </svg>
+                        </div>
+                        <p class="mt-3 text-base font-medium text-dark dark:text-light/70">
+                            HeartLibrary
+                            <br>
+                            <a href="https://stella-sora.github.io/heartlibrary/" class="inline-flex items-center justify-center gap-2 border-b text-center text-base text-primary transition hover:border-b-primary dark:border-b-muted dark:hover:border-b-primary">
+                                <span>前往</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                    <path d="M17.5 11.667v-5h-5"></path>
+                                    <path d="m17.5 6.667-7.5 7.5-7.5-7.5"></path>
+                                </svg>
+                            </a>
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-light p-2 text-center dark:bg-dark-2 md:p-4">
+                        <div class="grid place-content-center rounded-lg bg-white p-6 dark:bg-black">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="h-12 w-12 text-primary lg:h-16 lg:w-16">
+                                <path d="M26.666 18.667A5.333 5.333 0 0 1 32 13.333h16a5.333 5.333 0 0 1 5.333 5.334v26.666A5.333 5.333 0 0 1 48 50.667H32a5.333 5.333 0 0 1-5.334-5.334V18.667Zm-8 0v26.666m-8-24v21.334"></path>
+                            </svg>
+                        </div>
+                        <p class="mt-3 text-base font-medium text-dark dark:text-light/70">
+                            抽卡模拟
+                            <br>
+                            <a href="https://stella-sora.github.io/recruit/" class="inline-flex items-center justify-center gap-2 border-b text-center text-base text-primary transition hover:border-b-primary dark:border-b-muted dark:hover:border-b-primary">
+                                <span>前往</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                                    <path d="M17.5 11.667v-5h-5"></path>
+                                    <path d="m17.5 6.667-7.5 7.5-7.5-7.5"></path>
+                                </svg>
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl bg-white p-6 shadow dark:bg-black dark:shadow-dark">
+                <h3 class="text-2xl font-semibold dark:text-light">其他链接</h3>
+                <a href="https://stellasora.wordpress.com/" class="mt-6 inline-flex items-center justify-center gap-2 border-b text-center text-base text-primary transition hover:border-b-primary dark:border-b-muted dark:hover:border-b-primary">
+                    <span>查看压缩包下载常见问题</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="h-5 w-5">
+                        <path d="M17.5 11.667v-5h-5"></path>
+                        <path d="m17.5 6.667-7.5 7.5-7.5-7.5"></path>
+                    </svg>
+                </a>
+            </div>
+        </main>
+    </div>
+
+    <div class="shapes">
+        <div class="fixed -left-1/2 -top-1/2 -z-10 animate-spin-very-slow xl:-left-[20%] xl:-top-1/3">
+            <img src="static/picture/gradient-1.png" alt="" class="">
+        </div>
+
+        <div class="fixed -right-[50%] top-[10%] -z-10 animate-spin-very-slow xl:-right-[15%] xl:top-[10%]">
+            <img src="static/picture/gradient-2.png" alt="" class="">
+        </div>
+
+        <div class="move-with-cursor fixed left-[10%] top-[20%] -z-10">
+            <img src="static/picture/object-3d-1.png" alt="" class="">
+        </div>
+
+        <div class="move-with-cursor fixed bottom-[20%] right-[10%] -z-10">
+            <img src="static/picture/object-3d-2.png" alt="" class="">
+        </div>
+    </div>
+
+    <div id="maintMask">
+        <div id="maintSheet">
+            <h2>网盘正在维护</h2>
+            <p>预计 <b>2026年12月24日</b> 结束，期间暂停开放。<br>
+               如需要进入，请输入动态密码。</p>
+            <label>动态密码（6 位）</label>
+            <input id="maintCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="······">
+            <div id="maintErr"></div>
+            <button id="maintBtn" type="button">进入</button>
+            <div class="progress-container" style="height:10px">
+                <div class="progress-bar" id="maintProgress" style="width:100%;"></div>
+            </div>
+            <div id="maintCountdown">当前密码剩余有效时间：<span id="maintSecs">--</span> 秒</div>
+            <div id="maintTip">密码每 30 秒刷新一次，请输入当前密码</div>
+        </div>
+    </div>
+
+    <script src="static/js/preline.js"></script>
+    <script src="static/js/swiper-bundle.min.js"></script>
+    <script src="static/js/venobox.min.js"></script>
+    <script src="static/js/clipboard.min.js"></script>
+    <script src="static/js/main.js"></script>
+
+    <script>
+    (function () {
+        'use strict';
+
+        let lockedServerTime = null;
+        let pageLoadTime = null;
+
+        async function initTime() {
+            lockedServerTime = Date.now();
+            pageLoadTime = performance.now();
+        }
+
+        function now() {
+            if (lockedServerTime == null) return Date.now();
+            return lockedServerTime + (performance.now() - pageLoadTime);
+        }
+
+        const WINDOW_START = new Date(2026, 11, 22, 0, 0, 0).getTime();
+        const WINDOW_END   = new Date(2026, 11, 23, 23, 59, 59).getTime();
+
+        function inWindow() {
+            const t = now();
+            return t >= WINDOW_START && t <= WINDOW_END;
+        }
+
+        const B32_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        function b32decode(str) {
+            let s = String(str || '').toUpperCase().replace(/[\s=-]/g, '');
+            s = s.replace(/0/g, 'O').replace(/1/g, 'I').replace(/8/g, 'B');
+            let bits = '', out = [];
+            for (const ch of s) {
+                const v = B32_ALPHA.indexOf(ch);
+                if (v < 0) throw new Error('invalid base32 char: ' + ch);
+                bits += v.toString(2).padStart(5, '0');
+            }
+            for (let i = 0; i + 8 <= bits.length; i += 8) {
+                out.push(parseInt(bits.slice(i, i + 8), 2));
+            }
+            return new Uint8Array(out);
+        }
+
+        const SECRET_KEY = b32decode('YOM4QMV3YVSWN7HG');
+        const PERIOD = 30;
+        const DIGITS = 6;
+
+        function counterBuf(c) {
+            const b = new ArrayBuffer(8);
+            new DataView(b).setUint32(4, c, false);
+            return new Uint8Array(b);
+        }
+
+        async function totpGenerate(atTimeMs) {
+            const t = Math.floor((atTimeMs == null ? Date.now() : atTimeMs) / 1000 / PERIOD);
+            const k = await crypto.subtle.importKey(
+                'raw', SECRET_KEY,
+                { name: 'HMAC', hash: 'SHA-1' },
+                false, ['sign']
+            );
+            const mac = new Uint8Array(
+                await crypto.subtle.sign('HMAC', k, counterBuf(t))
+            );
+            const off = mac[mac.length - 1] & 0x0f;
+            const bin =
+                ((mac[off] & 0x7f) << 24) |
+                (mac[off + 1] << 16) |
+                (mac[off + 2] << 8) |
+                mac[off + 3];
+            const code = String(bin % Math.pow(10, DIGITS)).padStart(DIGITS, '0');
+            return code;
+        }
+
+        function remainSecs() {
+            const p = PERIOD * 1000;
+            return (p - (now() % p)) / 1000;
+        }
+
+        const mask = document.getElementById('maintMask');
+        const input = document.getElementById('maintCode');
+        const btn = document.getElementById('maintBtn');
+        const errBox = document.getElementById('maintErr');
+        const tip = document.getElementById('maintTip');
+        const progress = document.getElementById('maintProgress');
+        const secsEl = document.getElementById('maintSecs');
+
+        const PASS_KEY = 'maint_pass_2026_1222';
+        let passed = false;
+        try { passed = sessionStorage.getItem(PASS_KEY) === '1'; } catch (e) { passed = false; }
+
+        let progressTimer = null;
+
+        function showErr(msg) {
+            errBox.textContent = msg;
+            errBox.style.display = 'block';
+        }
+        function hideErr() {
+            errBox.style.display = 'none';
+            errBox.textContent = '';
+        }
+
+        function updateProgress() {
+            const r = remainSecs();
+            const pct = Math.max(0, Math.min(100, (r / PERIOD) * 100));
+            progress.style.width = pct + '%';
+            if (r <= 5) {
+                secsEl.innerHTML = '<b>' + Math.ceil(r) + '</b>';
+                progress.style.backgroundColor = '#ffb020';
+            } else {
+                secsEl.textContent = Math.ceil(r);
+                progress.style.backgroundColor = '#4CAF50';
+            }
+        }
+
+        function startProgress() {
+            stopProgress();
+            updateProgress();
+            progressTimer = setInterval(updateProgress, 200);
+        }
+        function stopProgress() {
+            if (progressTimer) { clearInterval(progressTimer); progressTimer = null; }
+        }
+
+        function openModal() {
+            mask.classList.add('on');
+            hideErr();
+            input.value = '';
+            startProgress();
+            setTimeout(() => { try { input.focus(); } catch (e) {} }, 100);
+        }
+
+        function closeModal() {
+            mask.classList.remove('on');
+            stopProgress();
+        }
+
+        mask.addEventListener('click', function (e) {
+            if (e.target === mask) {
+                const sheet = document.getElementById('maintSheet');
+                sheet.style.animation = 'none';
+                void sheet.offsetWidth;
+                sheet.style.animation = 'maintUp .18s ease';
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && mask.classList.contains('on')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
+        async function verify() {
+            const val = (input.value || '').replace(/\D/g, '').slice(0, DIGITS);
+            if (val.length !== DIGITS) {
+                showErr('请输入 6 位动态密码');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = '校验中…';
+            try {
+                const expected = await totpGenerate(now());
+                if (val === expected) {
+                    passed = true;
+                    try { sessionStorage.setItem(PASS_KEY, '1'); } catch (e) {}
+                    hideErr();
+                    closeModal();
+                    tip.textContent = '验证通过';
+                } else {
+                    showErr('密码不正确或已过期，请重新输入');
+                    input.value = '';
+                    input.focus();
+                }
+            } catch (e) {
+                showErr('校验失败：' + (e.message || e));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '进入';
+            }
+        }
+
+        btn.addEventListener('click', verify);
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') verify();
+            if (!/^\d$/.test(e.key) && !['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Escape'].includes(e.key) && !(e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+            }
+        });
+        input.addEventListener('input', function () {
+            input.value = input.value.replace(/\D/g, '').slice(0, DIGITS);
+        });
+
+        async function boot() {
+            await initTime();
+
+            if (!inWindow() || passed) {
+                if (!inWindow()) {
+                    try { sessionStorage.removeItem(PASS_KEY); } catch (e) {}
+                }
+                return;
+            }
+
+            openModal();
+
+            const checker = setInterval(function () {
+                if (!inWindow()) {
+                    clearInterval(checker);
+                    if (!passed) {
+                        closeModal();
+                    }
+                    return;
+                }
+                if (passed) {
+                    clearInterval(checker);
+                }
+            }, 1000);
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && inWindow() && !passed) {
+                openModal();
+            }
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', boot);
+        } else {
+            boot();
+        }
+    })();
+    </script>
+</body>
+
+</html>
