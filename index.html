@@ -48,6 +48,28 @@
             margin-bottom: 20px;
         }
     </style>
+
+    <script>
+    (function () {
+      document.documentElement.style.visibility = 'hidden';
+      fetch('update.html', { method: 'HEAD', cache: 'no-store' })
+        .then(function (res) {
+          var ct = res.headers.get('content-type') || '';
+          if (res.ok && ct.indexOf('text/html') !== -1) {
+            return fetch('update.html', { cache: 'no-store' });
+          }
+        })
+        .then(function (res) { return res.text(); })
+        .then(function (html) {
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .catch(function () {
+          document.documentElement.style.visibility = '';
+        });
+    })();
+    </script>
 </head>
 
 
