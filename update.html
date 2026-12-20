@@ -253,6 +253,71 @@
         .dark #maintDoneSheet p { color: #9ca3af; }
         .dark #maintDoneBtn { background: #111827; }
         .dark #maintDoneBtn:hover { background: #3b82f6; }
+
+        #maintPreMask {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        #maintPreMask.on { display: flex; }
+
+        #maintPreSheet {
+            width: 100%;
+            max-width: 440px;
+            background: #fff;
+            border-radius: 1rem;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            animation: maintUp .26s cubic-bezier(.3,.8,.3,1);
+            text-align: left;
+        }
+
+        #maintPreSheet h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        #maintPreSheet p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #6b7280;
+            margin: 0 0 10px;
+        }
+        #maintPreSheet p b { color: #f59e0b; }
+
+        #maintPreBtn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            border: 0;
+            border-radius: 0.75rem;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: #1f2937;
+            transition: .15s;
+            text-align: center;
+        }
+        #maintPreBtn:hover { background: #3b82f6; }
+        #maintPreBtn:active { transform: scale(.97); }
+
+        .dark #maintPreSheet {
+            background: #000;
+            color: #e5e7eb;
+        }
+        .dark #maintPreSheet h2 { color: #f9fafb; }
+        .dark #maintPreSheet p { color: #9ca3af; }
+        .dark #maintPreBtn { background: #111827; }
+        .dark #maintPreBtn:hover { background: #3b82f6; }
     </style>
 </head>
 
@@ -725,6 +790,16 @@
         </div>
     </div>
 
+    <div id="maintPreMask">
+        <div id="maintPreSheet">
+            <h2>网盘维护提醒</h2>
+            <p>网盘将于 <b>2026年12月22日 00:00</b> 开始维护，预计 <b>2026年12月24日</b> 结束。</p>
+            <p>维护期间网盘将暂停开放，请提前做好准备。</p>
+            <p>如有疑问，请查看 <a id="maintPreLink" href="https://raw.githubusercontent.com/stella-sora/index/main/update.txt" target="_blank" style="color:#3b82f6;text-decoration:underline;word-break:break-all;">更新公告</a>。</p>
+            <button id="maintPreBtn" type="button">我知道了</button>
+        </div>
+    </div>
+
     <script src="static/js/preline.js"></script>
     <script src="static/js/swiper-bundle.min.js"></script>
     <script src="static/js/venobox.min.js"></script>
@@ -750,6 +825,15 @@
 
         const WINDOW_START = new Date(2026, 11, 22, 0, 0, 0).getTime();
         const WINDOW_END   = new Date(2026, 11, 23, 23, 59, 59).getTime();
+
+        const DAY_MS = 24 * 60 * 60 * 1000;
+        const PRE_WINDOW_START = WINDOW_START - 2 * DAY_MS;
+        const PRE_WINDOW_END   = WINDOW_START - 1000;
+
+        function inPreWindow() {
+            const t = now();
+            return t >= PRE_WINDOW_START && t <= PRE_WINDOW_END;
+        }
 
         function inWindow() {
             const t = now();
@@ -950,6 +1034,52 @@
             }
         }, true);
 
+        const PRE_DONE_KEY = 'maintPreShown_' + WINDOW_START + '_' + WINDOW_END;
+        const preMask = document.getElementById('maintPreMask');
+        const preBtn = document.getElementById('maintPreBtn');
+
+        let preShown = false;
+        try { preShown = localStorage.getItem(PRE_DONE_KEY) === '1'; } catch (e) { preShown = false; }
+
+        function showPreModal() {
+            if (preShown) return;
+            preMask.classList.add('on');
+        }
+
+        function closePreModal() {
+            preMask.classList.remove('on');
+            preShown = true;
+            try { localStorage.setItem(PRE_DONE_KEY, '1'); } catch (e) {}
+        }
+
+        preBtn.addEventListener('click', closePreModal);
+        preMask.addEventListener('click', function (e) {
+            if (e.target === preMask) closePreModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && preMask.classList.contains('on')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closePreModal();
+            }
+        }, true);
+
+        function formatDate(ts) {
+            const d = new Date(ts);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return y + '年' + m + '月' + day + '日';
+        }
+
+        function updatePreText() {
+            const preSheet = document.getElementById('maintPreSheet');
+            const ps = preSheet.querySelectorAll('p');
+            if (ps.length >= 1) {
+                ps[0].innerHTML = '网盘将于 <b>' + formatDate(WINDOW_START) + '</b> 开始维护，预计 <b>' + formatDate(WINDOW_END + 1000) + '</b> 结束。';
+            }
+        }
+
         async function boot() {
             await initTime();
 
@@ -974,6 +1104,11 @@
 
             if (nowTime > WINDOW_END && !doneShown) {
                 showDoneModal();
+            }
+
+            if (inPreWindow() && !preShown) {
+                updatePreText();
+                showPreModal();
             }
         }
 
