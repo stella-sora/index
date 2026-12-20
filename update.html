@@ -766,7 +766,7 @@
     <div id="maintMask">
         <div id="maintSheet">
             <h2>网盘正在维护</h2>
-            <p>预计 <b>2026年12月24日</b> 结束，期间暂停开放。<br>
+            <p>预计 <b id="maintEndDate">--</b> 结束，期间暂停开放。<br>
                如需要进入，请输入动态密码。</p>
             <label>动态密码（6 位）</label>
             <input id="maintCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="······">
@@ -783,7 +783,7 @@
     <div id="maintDoneMask">
         <div id="maintDoneSheet">
             <h2>网盘维护完成</h2>
-            <p>本次维护已于 <b>2026年12月24日</b> 结束，网盘已恢复正常使用。</p>
+            <p>本次维护已于 <b id="maintDoneDate">--</b> 结束，网盘已恢复正常使用。</p>
             <p>本次更新内容请查看：<br>
             <a id="maintDoneLink" href="https://raw.githubusercontent.com/stella-sora/index/main/update.txt" target="_blank">https://raw.githubusercontent.com/stella-sora/index/main/update.txt</a></p>
             <button id="maintDoneBtn" type="button">我知道了</button>
@@ -793,7 +793,7 @@
     <div id="maintPreMask">
         <div id="maintPreSheet">
             <h2>网盘即将维护</h2>
-            <p>维护期间网盘将暂停开放，请提前做好准备。</p>
+            <p>网盘将于 <b id="maintPreStartDate">--</b> 开始维护，预计 <b id="maintPreEndDate">--</b> 结束。<br>维护期间网盘将暂停开放，请提前做好准备。</p>
             <button id="maintPreBtn" type="button">我知道了</button>
         </div>
     </div>
@@ -1070,16 +1070,25 @@
             return y + '年' + m + '月' + day + '日';
         }
 
+        function updateFixedDates() {
+            const endStr = formatDate(WINDOW_END + 1000);
+            const a = document.getElementById('maintEndDate');
+            const b = document.getElementById('maintDoneDate');
+            if (a) a.textContent = endStr;
+            if (b) b.textContent = endStr;
+        }
+
         function updatePreText() {
-            const preSheet = document.getElementById('maintPreSheet');
-            const ps = preSheet.querySelectorAll('p');
-            if (ps.length >= 1) {
-                ps[0].innerHTML = '网盘将于 <b>' + formatDate(WINDOW_START) + '</b> 开始维护，预计 <b>' + formatDate(WINDOW_END + 1000) + '</b> 结束。<br>维护期间网盘将暂停开放，请提前做好准备。';
-            }
+            const s = document.getElementById('maintPreStartDate');
+            const e = document.getElementById('maintPreEndDate');
+            if (s) s.textContent = formatDate(WINDOW_START);
+            if (e) e.textContent = formatDate(WINDOW_END + 1000);
         }
 
         async function boot() {
             await initTime();
+
+            updateFixedDates();
 
             const nowTime = now();
 
