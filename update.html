@@ -179,6 +179,80 @@
         header.sticky {
             z-index: 2;
         }
+
+        #maintDoneMask {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        #maintDoneMask.on { display: flex; }
+
+        #maintDoneSheet {
+            width: 100%;
+            max-width: 440px;
+            background: #fff;
+            border-radius: 1rem;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            animation: maintUp .26s cubic-bezier(.3,.8,.3,1);
+            text-align: left;
+        }
+
+        #maintDoneSheet h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        #maintDoneSheet p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #6b7280;
+            margin: 0 0 10px;
+        }
+        #maintDoneSheet p b { color: #f59e0b; }
+
+        #maintDoneBtn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            border: 0;
+            border-radius: 0.75rem;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: #1f2937;
+            transition: .15s;
+            text-align: center;
+        }
+        #maintDoneBtn:hover { background: #3b82f6; }
+        #maintDoneBtn:active { transform: scale(.97); }
+
+        #maintDoneLink {
+            display: inline-block;
+            font-size: 14px;
+            color: #3b82f6;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+        #maintDoneLink:hover { color: #2563eb; }
+
+        .dark #maintDoneSheet {
+            background: #000;
+            color: #e5e7eb;
+        }
+        .dark #maintDoneSheet h2 { color: #f9fafb; }
+        .dark #maintDoneSheet p { color: #9ca3af; }
+        .dark #maintDoneBtn { background: #111827; }
+        .dark #maintDoneBtn:hover { background: #3b82f6; }
     </style>
 </head>
 
@@ -641,6 +715,16 @@
         </div>
     </div>
 
+    <div id="maintDoneMask">
+        <div id="maintDoneSheet">
+            <h2>网盘维护完成</h2>
+            <p>本次维护已于 <b>2026年12月24日</b> 结束，网盘已恢复正常使用。</p>
+            <p>本次更新内容请查看：<br>
+            <a id="maintDoneLink" href="https://raw.githubusercontent.com/stella-sora/index/main/update.txt" target="_blank">https://raw.githubusercontent.com/stella-sora/index/main/update.txt</a></p>
+            <button id="maintDoneBtn" type="button">我知道了</button>
+        </div>
+    </div>
+
     <script src="static/js/preline.js"></script>
     <script src="static/js/swiper-bundle.min.js"></script>
     <script src="static/js/venobox.min.js"></script>
@@ -731,9 +815,9 @@
         const progress = document.getElementById('maintProgress');
         const secsEl = document.getElementById('maintSecs');
 
-        const PASS_KEY = 'maint_pass_2026_1222';
+        const PASS_KEY = 'maintDone_' + WINDOW_START + '_' + WINDOW_END;
         let passed = false;
-        try { passed = sessionStorage.getItem(PASS_KEY) === '1'; } catch (e) { passed = false; }
+        try { passed = localStorage.getItem(PASS_KEY) === '1'; } catch (e) { passed = false; }
 
         let progressTimer = null;
 
@@ -808,7 +892,7 @@
                 const expected = await totpGenerate(now());
                 if (val === expected) {
                     passed = true;
-                    try { sessionStorage.setItem(PASS_KEY, '1'); } catch (e) {}
+                    try { localStorage.setItem(PASS_KEY, '1'); } catch (e) {}
                     hideErr();
                     closeModal();
                     tip.textContent = '验证通过';
@@ -836,30 +920,61 @@
             input.value = input.value.replace(/\D/g, '').slice(0, DIGITS);
         });
 
+        const DONE_KEY = 'maintCompleteShown_' + WINDOW_START + '_' + WINDOW_END;
+        const doneMask = document.getElementById('maintDoneMask');
+        const doneBtn = document.getElementById('maintDoneBtn');
+
+        let doneShown = false;
+        try { doneShown = localStorage.getItem(DONE_KEY) === '1'; } catch (e) { doneShown = false; }
+
+        function showDoneModal() {
+            if (doneShown) return;
+            doneMask.classList.add('on');
+        }
+
+        function closeDoneModal() {
+            doneMask.classList.remove('on');
+            doneShown = true;
+            try { localStorage.setItem(DONE_KEY, '1'); } catch (e) {}
+        }
+
+        doneBtn.addEventListener('click', closeDoneModal);
+        doneMask.addEventListener('click', function (e) {
+            if (e.target === doneMask) closeDoneModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && doneMask.classList.contains('on')) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeDoneModal();
+            }
+        }, true);
+
         async function boot() {
             await initTime();
 
-            if (!inWindow() || passed) {
-                if (!inWindow()) {
-                    try { sessionStorage.removeItem(PASS_KEY); } catch (e) {}
-                }
+            const nowTime = now();
+
+            if (inWindow() && !passed) {
+                openModal();
+
+                const checker = setInterval(function () {
+                    if (!inWindow()) {
+                        clearInterval(checker);
+                        closeModal();
+                        showDoneModal();
+                        return;
+                    }
+                    if (passed) {
+                        clearInterval(checker);
+                    }
+                }, 1000);
                 return;
             }
 
-            openModal();
-
-            const checker = setInterval(function () {
-                if (!inWindow()) {
-                    clearInterval(checker);
-                    if (!passed) {
-                        closeModal();
-                    }
-                    return;
-                }
-                if (passed) {
-                    clearInterval(checker);
-                }
-            }, 1000);
+            if (nowTime > WINDOW_END && !doneShown) {
+                showDoneModal();
+            }
         }
 
         document.addEventListener('visibilitychange', function () {
