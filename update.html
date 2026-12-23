@@ -310,6 +310,18 @@
         #maintPreBtn:hover { background: #3b82f6; }
         #maintPreBtn:active { transform: scale(.97); }
 
+        #maintPreCountdown {
+            margin-top: 4px;
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+        }
+        #maintPreCountdown b,
+        #maintPreCountdown span {
+            color: #f59e0b;
+            font-weight: 700;
+        }
+
         .dark #maintPreSheet {
             background: #000;
             color: #e5e7eb;
@@ -318,6 +330,8 @@
         .dark #maintPreSheet p { color: #9ca3af; }
         .dark #maintPreBtn { background: #111827; }
         .dark #maintPreBtn:hover { background: #3b82f6; }
+        .dark #maintPreCountdown { color: #9ca3af; }
+        .dark #maintCountdown { color: #9ca3af; }
     </style>
 </head>
 
@@ -481,13 +495,13 @@
                     <div class="mt-6 flex flex-wrap items-center justify-center gap-6 lg:gap-10">
                         <div class="">
                             <h2 align="center" class="text-3xl font-semibold text-dark dark:text-light lg:text-[40px]">
-                                <span>3.54</span>
+                                <span>3.69</span>
                             </h2>
                             <p align="center" class="mt-2 text-muted">文件大小（GB）</p>
                         </div>
                         <div class="">
                             <h2 align="center" class="text-3xl font-semibold text-dark dark:text-light lg:text-[40px]">
-                                <span>3319</span>
+                                <span>3467</span>
                             </h2>
                             <p align="center" class="mt-2 text-muted">文件数量（个）</p>
                         </div>
@@ -783,7 +797,7 @@
     <div id="maintDoneMask">
         <div id="maintDoneSheet">
             <h2>网盘维护完成</h2>
-            <p>本次维护已于 <b id="maintDoneDate">--</b> 结束，网盘已恢复正常使用。</p>
+            <p>本次维护已于 <b>2026年12月23日</b> 结束，网盘已恢复正常使用。</p>
             <p>本次更新内容请查看：<br>
             <a id="maintDoneLink" href="https://raw.githubusercontent.com/stella-sora/index/main/update.txt" target="_blank">https://raw.githubusercontent.com/stella-sora/index/main/update.txt</a></p>
             <button id="maintDoneBtn" type="button">我知道了</button>
@@ -794,7 +808,11 @@
         <div id="maintPreSheet">
             <h2>网盘即将维护</h2>
             <p>网盘将于 <b id="maintPreStartDate">--</b> 开始维护，预计 <b id="maintPreEndDate">--</b> 结束。<br>
-			   维护期间网盘将暂停开放，请提前做好准备。</p>
+               维护期间网盘将暂停开放，请提前做好准备。</p>
+            <div class="progress-container" style="height:10px">
+                <div class="progress-bar" id="maintPreProgress" style="width:100%;"></div>
+            </div>
+            <div id="maintPreCountdown">距离维护开始还有：<span id="maintPreSecs">--</span></div>
             <button id="maintPreBtn" type="button">我知道了</button>
         </div>
     </div>
@@ -822,21 +840,24 @@
             return lockedServerTime + (performance.now() - pageLoadTime);
         }
 
-        const WINDOW_START = new Date(2026, 11, 22, 0, 0, 0).getTime();
-        const WINDOW_END   = new Date(2026, 11, 23, 23, 59, 59).getTime();
+        const WINDOW_START = new Date(2027, 0, 12, 0, 0, 0).getTime();
+        const WINDOW_END   = new Date(2027, 0, 13, 23, 59, 59).getTime();
 
         const DAY_MS = 24 * 60 * 60 * 1000;
         const PRE_WINDOW_START = WINDOW_START - 2 * DAY_MS;
         const PRE_WINDOW_END   = WINDOW_START - 1000;
+
+        function inPreMaintenancePhase() {
+            return now() < PRE_WINDOW_START;
+        }
 
         function inPreWindow() {
             const t = now();
             return t >= PRE_WINDOW_START && t <= PRE_WINDOW_END;
         }
 
-        function inWindow() {
-            const t = now();
-            return t >= WINDOW_START && t <= WINDOW_END;
+        function inMaintenancePhase() {
+            return now() >= WINDOW_START;
         }
 
         const B32_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -1036,17 +1057,53 @@
         const PRE_DONE_KEY = 'maintPreShown_' + WINDOW_START + '_' + WINDOW_END;
         const preMask = document.getElementById('maintPreMask');
         const preBtn = document.getElementById('maintPreBtn');
+        const preProgress = document.getElementById('maintPreProgress');
+        const preSecsEl = document.getElementById('maintPreSecs');
 
         let preShown = false;
         try { preShown = localStorage.getItem(PRE_DONE_KEY) === '1'; } catch (e) { preShown = false; }
 
+        let preProgressTimer = null;
+        const PRE_TOTAL_MS = WINDOW_START - PRE_WINDOW_START;
+
+        function preRemainMs() {
+            return Math.max(0, WINDOW_START - now());
+        }
+
+        function updatePreProgress() {
+            const r = preRemainMs();
+            const pct = Math.max(0, Math.min(100, (r / PRE_TOTAL_MS) * 100));
+            preProgress.style.width = pct + '%';
+            const t = Math.max(0, Math.min(1, pct / 100));
+            const start = [76, 175, 80];
+            const end   = [255, 176, 32];
+            const rgb = start.map((v, i) => Math.round(v + (end[i] - v) * (1 - t)));
+            preProgress.style.backgroundColor = 'rgb(' + rgb.join(',') + ')';
+            const totalSec = Math.ceil(r / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            preSecsEl.textContent = h + '时' + m + '分' + s + '秒';
+        }
+
+        function startPreProgress() {
+            stopPreProgress();
+            updatePreProgress();
+            preProgressTimer = setInterval(updatePreProgress, 200);
+        }
+        function stopPreProgress() {
+            if (preProgressTimer) { clearInterval(preProgressTimer); preProgressTimer = null; }
+        }
+
         function showPreModal() {
             if (preShown) return;
             preMask.classList.add('on');
+            startPreProgress();
         }
 
         function closePreModal() {
             preMask.classList.remove('on');
+            stopPreProgress();
             preShown = true;
             try { localStorage.setItem(PRE_DONE_KEY, '1'); } catch (e) {}
         }
@@ -1074,9 +1131,7 @@
         function updateFixedDates() {
             const endStr = formatDate(WINDOW_END + 1000);
             const a = document.getElementById('maintEndDate');
-            const b = document.getElementById('maintDoneDate');
             if (a) a.textContent = endStr;
-            if (b) b.textContent = endStr;
         }
 
         function updatePreText() {
@@ -1086,43 +1141,55 @@
             if (e) e.textContent = formatDate(WINDOW_END + 1000);
         }
 
+        let maintChecker = null;
+
+        function ensureMaintChecker() {
+            if (maintChecker) return;
+            maintChecker = setInterval(function () {
+                if (inMaintenancePhase() && !passed) {
+                    if (!mask.classList.contains('on')) {
+                        openModal();
+                    }
+                }
+            }, 500);
+        }
+
         async function boot() {
             await initTime();
 
             updateFixedDates();
 
-            const nowTime = now();
-
-            if (inWindow() && !passed) {
-                openModal();
-
-                const checker = setInterval(function () {
-                    if (!inWindow()) {
-                        clearInterval(checker);
-                        closeModal();
-                        showDoneModal();
-                        return;
-                    }
-                    if (passed) {
-                        clearInterval(checker);
-                    }
-                }, 1000);
+            if (inMaintenancePhase()) {
+                if (!passed) {
+                    openModal();
+                    ensureMaintChecker();
+                }
                 return;
-            }
-
-            if (nowTime > WINDOW_END && !doneShown) {
-                showDoneModal();
             }
 
             if (inPreWindow() && !preShown) {
                 updatePreText();
                 showPreModal();
+                return;
+            }
+
+            if (inPreMaintenancePhase() && !doneShown) {
+                showDoneModal();
+                return;
             }
         }
 
         document.addEventListener('visibilitychange', function () {
-            if (!document.hidden && inWindow() && !passed) {
-                openModal();
+            if (!document.hidden) {
+                if (inMaintenancePhase() && !passed) {
+                    openModal();
+                    ensureMaintChecker();
+                } else if (inPreWindow() && !preShown) {
+                    updatePreText();
+                    showPreModal();
+                } else if (inPreMaintenancePhase() && !doneShown) {
+                    showDoneModal();
+                }
             }
         });
 
