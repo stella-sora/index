@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本次更新内容</title>
+    <link rel="icon" type="image/x-icon" href="static/picture/icon.ico">
+    <style>
+        :root{
+            --pixiv:#0096fa;
+            --pixiv-d:#0066cc;
+            --pixiv-l:#e5f5ff;
+            --ink:#1f2733;
+            --ink-2:#3e4a5c;
+            --ink-3:#6b7888;
+            --ink-4:#9aa5b4;
+            --line:#e6e9ee;
+            --line-2:#f0f2f5;
+            --bg:#f4f6f8;
+            --card:#fff;
+            --shadow:0 1px 3px rgba(20,40,80,.06),0 8px 24px rgba(20,40,80,.06);
+            --shadow-h:0 2px 6px rgba(20,40,80,.09),0 14px 36px rgba(20,40,80,.11);
+            --r:14px;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth}
+        body{
+            font-family:"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+            color:var(--ink);background:var(--bg);line-height:1.8;
+            -webkit-font-smoothing:antialiased;
+            cursor: url('static/picture/cursor.png'), auto;
+        }
+        a{color:var(--pixiv-d);text-decoration:none}
+        a:hover{text-decoration:underline}
+
+        .wrap{max-width:1100px;margin:0 auto;padding:26px 22px 90px}
+
+        .noimg{position:absolute;inset:auto 16px 16px;border:1.5px dashed rgba(255,255,255,.7);border-radius:10px;
+            color:rgba(255,255,255,.92);font-size:12.5px;padding:10px;text-align:center}
+
+        .info{display:flex;flex-direction:column;gap:16px}
+        .info .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+        .tagline{display:flex;flex-wrap:wrap;gap:7px}
+        .tag{font-size:11.5px;color:var(--ink-3);background:var(--line-2);border-radius:6px;padding:3px 10px}
+        .tag.blue{color:var(--pixiv-d);background:var(--pixiv-l)}
+        h1{font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.35;margin-top:12px}
+        .who{font-size:13.5px;color:var(--ink-3);margin-top:10px}
+        .who b{color:var(--ink-2);font-weight:700}
+
+        .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:10px;overflow:hidden}
+        .stats div{background:var(--card);text-align:center;padding:13px 6px}
+        .stats span{display:block;font-size:11px;color:var(--ink-4);letter-spacing:.1em}
+        .stats b{display:block;font-size:16px;font-weight:800;margin-top:2px}
+
+        .acts{display:flex;gap:10px}
+        .btn{flex:1;text-align:center;font-size:13.5px;font-weight:700;border-radius:10px;padding:12px 16px;
+            border:1px solid transparent;cursor:pointer;transition:.18s}
+        .btn.primary{background:var(--pixiv);color:#fff}
+        .btn.primary:hover{background:var(--pixiv-d);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,150,250,.32)}
+        .btn.ghost{background:var(--card);color:var(--pixiv-d);border-color:var(--pixiv)}
+        .btn.ghost:hover{background:var(--pixiv-l)}
+        .btn:active{transform:translateY(0)}
+
+        section{margin-top:34px}
+        .sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+        .sec-h h2{font-size:17.5px;font-weight:800}
+        .sec-h .en{font-size:11px;letter-spacing:.2em;color:var(--ink-4);text-transform:uppercase;font-weight:700}
+        .sec-h .rule{flex:1;height:1px;background:var(--line)}
+        .lead{color:var(--ink-3);font-size:13.5px;margin-bottom:14px}
+
+        .text{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;box-shadow:var(--shadow);font-size:14.5px;color:var(--ink-2)}
+        .text p{margin:0 0 14px}
+        .text p:last-child{margin-bottom:0}
+        .text b{color:var(--ink)}
+        .drop{background:var(--pixiv-l);border-left:3px solid var(--pixiv);border-radius:0 8px 8px 0;padding:13px 16px;margin:16px 0;color:var(--pixiv-d);font-size:13.5px}
+        .drop:last-child{margin-bottom:0}
+
+        .claims{display:grid;gap:12px}
+        .claim{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--pixiv);
+            border-radius:10px;padding:16px 20px;box-shadow:var(--shadow);transition:.18s}
+        .claim:hover{box-shadow:var(--shadow-h);transform:translateY(-2px)}
+        .claim h3{font-size:14.5px;font-weight:800;margin-bottom:5px;display:flex;gap:9px;align-items:baseline}
+        .claim .n{color:var(--pixiv);font-size:11.5px;font-weight:800;letter-spacing:.08em;flex:0 0 auto}
+        .claim p{font-size:13.5px;color:var(--ink-3);margin:0}
+        .claim p b{color:var(--ink-2)}
+        .claim.soft{border-left-color:var(--ink-4)}
+        .claim.soft .n{color:var(--ink-4)}
+
+        .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+        @media(max-width:700px){.grid2{grid-template-columns:1fr}}
+        .work{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+            box-shadow:var(--shadow);transition:.2s}
+        .work:hover{box-shadow:var(--shadow-h);transform:translateY(-3px)}
+        .work .ph{aspect-ratio:16/9;position:relative;overflow:hidden;background:#eef2f7}
+        .work .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s ease}
+        .work:hover .ph img{transform:scale(1.02)}
+        .work .ph .lb{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);
+            font-size:11px;font-weight:700;color:var(--ink-2);padding:4px 10px;border-radius:6px;backdrop-filter:blur(4px);}
+        .work .bd{padding:14px 16px}
+        .work .bd .k{font-size:11.5px;color:var(--ink-4);letter-spacing:.1em;margin-bottom:5px}
+        .work .bd .t{font-size:14.5px;font-weight:700;line-height:1.5}
+        .work .bd .d{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+
+        .tl{border-left:2px solid var(--line);padding-left:22px;margin-left:6px}
+        .tl .it{position:relative;padding-bottom:20px}
+        .tl .it:last-child{padding-bottom:0}
+        .tl .it::before{content:"";position:absolute;left:-29px;top:7px;width:11px;height:11px;border-radius:50%;
+            background:#fff;border:2.5px solid var(--pixiv)}
+        .tl .d{font-size:12px;font-weight:800;color:var(--pixiv-d);letter-spacing:.05em}
+        .tl .c{font-size:13.5px;color:var(--ink-2)}
+
+        .two-col{
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            align-items: start;
+            margin-top: 28px;
+        }
+        @media (max-width: 720px){
+            .two-col{
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+        }
+        .two-col > section{
+            margin-top: 0;
+        }
+        .two-col .claims{
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="info">
+            <div class="card">
+                <div class="tagline">
+                    <span class="tag blue">#星塔旅人</span>
+                    <span class="tag">#网盘</span>
+                    <span class="tag">#更新</span>
+                </div>
+                <h1>本次更新内容</h1>
+                <div class="who">更新日期：2026年12月23日</div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <section id="rights">
+                <div class="sec-h"><h2>立绘压缩包：</h2><span class="rule"></span></div>
+                <div class="claims">
+                    <div class="claim">
+                        <h3><span class="n">01</span></h3>
+                        <p>新增小禾(圣夜)立绘及好感CG</p>
+                    </div>
+                    <div class="claim">
+                        <h3><span class="n">02</span></h3>
+                        <p>新增夏花及冬香时装</p>
+                    </div>
+                    <div class="claim">
+                        <h3><span class="n">03</span></h3>
+                        <p>新增加载漫画</p>
+                    </div>
+                    <div class="claim">
+                        <h3><span class="n">04</span></h3>
+                        <p>新增活动CG</p>
+                    </div>
+                    <div class="claim">
+                        <h3><span class="n">05</span></h3>
+                        <p>新增秘纹立绘</p>
+                    </div>
+                    <div class="claim soft">
+                        <h3><span class="n">提示</span></h3>
+                        <p>如已下载12月4日的立绘压缩包则只需前往临时百度网盘下载更新文件即可：</p>
+                        <div class="acts" style="margin-top:16px">
+                            <a class="btn primary" href="https://pan.baidu.com/s/1ZzpGNVwblWNZVVFL8-C0vg?pwd=97tt">点此前往</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="start">
+                <div class="sec-h"><h2>额外压缩包：</h2><span class="rule"></span></div>
+                <div class="claims">
+                    <div class="claim">
+                        <h3><span class="n">无更新</span></h3>
+                        <p>上次更新日期：2026年11月14日</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="two-col">
+            <section id="rights">
+                <div class="sec-h"><h2>立绘增补包1：</h2><span class="rule"></span></div>
+                <div class="claims">
+                    <div class="claim">
+                        <h3><span class="n">01</span></h3>
+                        <p>新增青叶立绘</p>
+                    </div>
+                    <div class="claim">
+                        <h3><span class="n">02</span></h3>
+                        <p>新增爱歌立绘</p>
+                    </div>
+                    <div class="claim">
+                        <h3><span class="n">03</span></h3>
+                        <p>新增艾瑞雅立绘</p>
+                    </div>
+                    <div class="claim soft">
+                        <h3><span class="n">提示</span></h3>
+                        <p>因更新文件涉及名字序号变更，即使此前已下载该增补包也需重新下载</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="start">
+                <div class="sec-h"><h2>立绘增补包2：</h2><span class="rule"></span></div>
+                <div class="claims">
+                    <div class="claim">
+                        <h3><span class="n">无更新</span></h3>
+                        <p>上次更新日期：2026年11月9日</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="two-col">
+            <section id="rights">
+              <div class="sec-h"><h2>秘纹音频包：</h2><span class="rule"></span></div>
+                <div class="claims">
+                    <div class="claim">
+                        <h3><span class="n">01</span></h3>
+                        <p>新增8首秘纹bgm</p>
+                    </div>
+                    <div class="claim soft">
+                        <h3><span class="n">提示</span></h3>
+                        <p>如已批量下载12月4日的秘纹bgm则只需在主页找到“秘纹音频包”并点击“下载”按钮，在“文件发布”模块找到搜索框输入以下文件名并下载文件即可：</p>
+                        <p>1. 就在你身后.ogg</p>
+                        <p>2. 观众.ogg</p>
+                        <p>3. 海猎时刻.ogg</p>
+                        <p>4. 回到夏日的出口.ogg</p>
+                        <p>5. 决战暗黑之巅.ogg</p>
+                        <p>6. 终将抵达.ogg</p>
+                        <p>7. 掌间星芒.ogg</p>
+                        <p>8. 谢幕时刻.ogg</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>
